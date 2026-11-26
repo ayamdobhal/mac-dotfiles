@@ -71,6 +71,7 @@ use-ip-fallback = true
 [widgets.native.ai-usage]
 refresh-seconds = 300
 claude-api = true
+codex-cli = true
 python = "/usr/bin/python3"
 
 [widgets.native.fan-control]
