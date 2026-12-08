@@ -32,6 +32,9 @@
     # xAI's coding agent (`grok`); unfree
     grok-build
 
+    # open-source terminal coding agent
+    opencode
+
     # fonts
     nerd-fonts.hack
   ];
