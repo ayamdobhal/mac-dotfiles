@@ -31,3 +31,6 @@ __pycache__/
 /.android/
 /homebrew/
 /tool_state
+
+# opencode: config is linked in from the private flake
+/opencode/
