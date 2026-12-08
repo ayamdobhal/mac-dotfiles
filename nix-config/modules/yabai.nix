@@ -5,31 +5,33 @@
   ...
 }:
 let
-  # Upstream release binary instead of the nixpkgs source build. nixpkgs links
-  # the scripting addition with -Wl,-no_uuid, and dyld on macOS 26 refuses to
-  # dlopen a dylib without LC_UUID ("missing LC_UUID load command"), so that
-  # payload never loads into Dock: --load-sa "succeeds" at injecting and every
-  # space operation still fails. Drop this override once nixpkgs stops doing
-  # that (check: otool -l on the installed payload shows LC_UUID).
-  yabai = pkgs.yabai.overrideAttrs (_: rec {
-    version = "7.1.25";
-    src = pkgs.fetchzip {
-      url = "https://github.com/asmvik/yabai/releases/download/v${version}/yabai-v${version}.tar.gz";
-      hash = "sha256-hGZLoY5zZjtVtjMbYQ4VHqAuAD835Tdfq6YX122/9Ik=";
+  # The nixpkgs source build, with two changes.
+  #
+  # 1. Source is upstream master at the commit that fixes `space --create` on
+  #    macOS 26.6+ (asmvik/yabai#2799): the scripting addition's add_space
+  #    pattern in 7.1.25, the latest release, no longer matches Dock there, so
+  #    the command exits 0 and creates nothing. Go back to a tagged version
+  #    once a release newer than 7.1.25 exists.
+  # 2. nixpkgs links the scripting addition with -Wl,-no_uuid, and dyld on
+  #    macOS 26 refuses to dlopen a dylib without LC_UUID ("missing LC_UUID
+  #    load command"), so that payload never loads into Dock: --load-sa
+  #    "succeeds" at injecting and every space operation still fails. Drop this
+  #    once nixpkgs stops doing that (check: otool -l on the installed payload
+  #    shows LC_UUID).
+  yabai = pkgs.yabai.overrideAttrs (old: {
+    version = "7.1.25-unstable-2026-06-14";
+    src = pkgs.fetchFromGitHub {
+      owner = "asmvik";
+      repo = "yabai";
+      rev = "dd845723416f5fe92af49fad5ebab00369e07edd";
+      hash = "sha256-RPiGAuJS+tGsexekIzwgKYf/v+kA3lVn0+qMVIMC2Vk=";
     };
-    nativeBuildInputs = [ pkgs.installShellFiles ];
-    buildInputs = [ ];
-    postPatch = "";
-    preBuild = "";
-    dontConfigure = true;
-    dontBuild = true;
-    installPhase = ''
-      runHook preInstall
-      mkdir -p $out/bin
-      cp ./bin/yabai $out/bin/yabai
-      installManPage ./doc/yabai.1
-      runHook postInstall
-    '';
+    postPatch =
+      assert lib.hasInfix " -Wl,-no_uuid" old.postPatch;
+      builtins.replaceStrings [ " -Wl,-no_uuid" ] [ "" ] old.postPatch;
+    # `yabai --version` still says 7.1.25, which the version check would
+    # compare against the version above.
+    doInstallCheck = false;
   });
 
   yabaiBin = "${yabai}/bin/yabai";
@@ -73,12 +75,17 @@ let
       # on install, which moves the slice to 0x10000). Both must change together
       # or the loader is "bad CPU type". Only touch a byte that really is 0x81:
       # written blind into a thin loader this clobbers its first load command.
+      # A source build's loader is thin (arm64e only) and is left alone.
+      loader_is_universal() {
+        [ "$(od -An -tx1 -N 4 "$LOADER" 2>/dev/null | tr -d ' \n')" = "cafebabe" ]
+      }
       patch_pac_byte() {
         [ "$(od -An -tx1 -j "$1" -N 1 "$LOADER" 2>/dev/null | tr -d ' \n')" = "81" ] || return 1
         printf '\x80' | dd of="$LOADER" bs=1 seek="$1" count=1 conv=notrunc 2>/dev/null
       }
       patch_loader() {
         [ -f "$LOADER" ] || return 0
+        loader_is_universal || return 0
         patched=0
         if patch_pac_byte 32; then patched=1; fi
         if patch_pac_byte 65547; then patched=1; fi
