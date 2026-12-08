@@ -26,3 +26,8 @@ __pycache__/
 
 # Spicetify runtime state
 /spicetify/
+
+# Tool caches and runtime state
+/.android/
+/homebrew/
+/tool_state
