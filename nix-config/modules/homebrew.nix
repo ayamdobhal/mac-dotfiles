@@ -10,6 +10,7 @@ let
     # browsers
     "arc"
     "zen"
+    "ardia"
 
     # dev tools
     # ghostty pinned to stable: tip has a regression where background-opacity
@@ -18,7 +19,7 @@ let
     "ghostty"
     "claude"
     "codex"
-    "codex-app"
+    "chatgpt"
 
     # apps
     "bitwarden"
