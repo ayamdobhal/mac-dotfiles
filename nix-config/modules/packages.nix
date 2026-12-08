@@ -29,8 +29,9 @@
     beamPackages.elixir
     vtsls
 
-    # xAI's coding agent (`grok`); unfree
-    grok-build
+    # xAI's coding agent (`grok`) is not installed from nixpkgs: that build
+    # lags far behind. The official installer keeps a self-updating copy in
+    # ~/.grok/bin, which shell.nix puts on PATH.
 
     # open-source terminal coding agent
     opencode

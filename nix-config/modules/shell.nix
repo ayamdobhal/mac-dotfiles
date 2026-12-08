@@ -10,7 +10,10 @@
   # Homebrew casks that ship CLIs (e.g. codex) live here; homebrew.nix
   # installs them but does not touch PATH. Appended so nix binaries win over
   # brew when both are present.
-  home.sessionPath = [ "/opt/homebrew/bin" ];
+  home.sessionPath = [
+    "/opt/homebrew/bin"
+    "$HOME/.grok/bin" # self-updating grok (see packages.nix)
+  ];
 
   programs.zsh = {
     enable = true;
