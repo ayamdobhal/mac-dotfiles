@@ -12,9 +12,7 @@
     # macOS desktop
     ./modules/defaults.nix
     ./modules/homebrew.nix
-    ./modules/yabai.nix
-    ./modules/skhd.nix
-    ./modules/glance.nix
+    ./modules/aerospace.nix
     ./modules/caffeinate.nix
   ];
 
@@ -35,7 +33,7 @@
   # on every rebuild. We don't read the HM man pages.
   manual.manpages.enable = false;
 
-  # NOTE: nvim/, ghostty/, glance/, fastfetch/, ccstatusline/, skhd/ and yabai/
+  # NOTE: nvim/, ghostty/, fastfetch/ and ccstatusline/
   # configs are NOT symlinked here because they already live in ~/.config/ (the
   # dotfiles repo). On a new machine, cloning the repo to ~/.config/ puts them
   # in place automatically, and edits apply without a rebuild.

@@ -28,6 +28,8 @@ in
     "com.apple.driver.AppleBluetoothMultitouch.trackpad" = trackpad;
 
     NSGlobalDomain = {
+      # Keep the menu bar visible: it is the only bar.
+      _HIHideMenuBar = false;
       AppleShowAllExtensions = true;
       InitialKeyRepeat = 15;
       KeyRepeat = 2;

@@ -1,9 +1,11 @@
 # Configuration maintenance
 
 This flake is Mac-only and uses standalone Home Manager; there is no nix-darwin
-or NixOS configuration. Nothing here may require root at switch time. The one
-root-owned piece, the yabai scripting addition, is handled by the
-`yabai-sa-setup` command defined in modules/yabai.nix.
+or NixOS configuration. Nothing here may require root at switch time.
+
+AeroSpace (modules/aerospace.nix) is configured through home-manager, so a
+binding change needs a switch. Its nixpkgs build is ad-hoc signed: after an
+update that changes its store path, Accessibility has to be granted again.
 
 Both Macs share home.nix and everything under modules/. hosts/*.nix are plain
 package lists (`pkgs: [ ... ]`); do not add any other per-host difference.

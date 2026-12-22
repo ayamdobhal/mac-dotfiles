@@ -9,6 +9,7 @@ nix-config/result
 git/config
 direnv/lib/hm-nix-direnv.sh
 starship.toml
+aerospace/
 **/*.backup
 configstore/update-notifier-web-ext.json
 
